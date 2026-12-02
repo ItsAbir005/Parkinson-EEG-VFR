@@ -14,15 +14,31 @@ leak-free estimate of performance, not a high score.
 2. **Leak-free evaluation.** After removing duplicates, evaluation uses dataset A only (**311 people**) with **person-wise
    5-fold cross-validation** (all clips of a person are on the same side of the split, identical folds for every model).
    Scores are per person (average of that person's clip probabilities).
-3. **Result: person-level AUC 0.64 (bootstrap 95% CI 0.58-0.71)** for the connectivity-VFR models. This is modest. It is
-   what remains once the leak is gone, and it is close to the 0.5-0.63 range of single channels in dataset A.
+3. **Result: person-level AUC 0.64 (bootstrap 95% CI 0.58-0.71)** for the best connectivity-VFR model (delta + alpha + WNVG-degree
+   as the three image layers; ensemble 0.643, ResNet-50 alone 0.642). This is modest. It is what remains once the leak is gone,
+   and it is close to the 0.5-0.63 range of single channels in dataset A. Full table below.
 4. **Connectivity VFR (my extension).** The paper builds one VFR image per channel. Here all 60 channels form **one graph**
    (edge weight = |correlation| between channels in a 10 s clip; node value = log band power or the channel's WNVG-Max degree),
    giving **one 60 x 60 image per clip instead of 60**, about 60x fewer images to compute and train on.
 
-> The per-fold result files live on my Google Drive and are not in this repository. The notebook was saved without
-> outputs, so rerunning the scripts is the way to reproduce the numbers above. Treat 0.64 as "reported from my runs", not as a
-> number you can open in this repo today.
+### Results (dataset A only, 311 people, person-wise 5-fold CV, 1000 bootstrap resamples of people)
+
+| Graph signals (image layers) | Model | AUC, mean of folds (std) | Pooled person AUC (95% CI) | Balanced acc. |
+| :--- | :--- | :--- | :--- | :--- |
+| delta + alpha + WNVG-degree | ResNet-50 | 0.642 (0.053) | 0.642 (0.579-0.706) | 0.557 |
+| delta + alpha + WNVG-degree | ViT-B/16 | 0.628 (0.061) | 0.628 (0.560-0.692) | 0.581 |
+| delta + alpha + WNVG-degree | **Ensemble** | 0.641 (0.066) | **0.643 (0.578-0.710)** | 0.571 |
+| delta | ResNet-50 | 0.617 (0.077) | 0.618 (0.553-0.687) | 0.574 |
+| delta | ViT-B/16 | 0.572 (0.053) | 0.576 (0.508-0.642) | 0.553 |
+| delta | Ensemble | 0.612 (0.061) | 0.615 (0.545-0.679) | 0.537 |
+| WNVG-degree | ResNet-50 | 0.600 (0.042) | 0.599 (0.529-0.667) | 0.542 |
+
+How to read it: AUC 0.5 is chance. Every model is above chance (the lower CI bounds are above 0.5) but only modestly, and balanced
+accuracy is only 0.54-0.58. Combining the three signals scores slightly higher than any single signal, but the confidence
+intervals overlap, so this is a hint, not a proven improvement. ViT-B/16 was not better than ResNet-50 here. The WNVG-degree-only
+run used ResNet-50 only.
+
+The raw result CSVs live on my Google Drive and are not in this repository; this table is copied from them.
 
 ## Pipeline
 
