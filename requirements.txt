@@ -1,0 +1,10 @@
+mne
+openneuro-py
+h5py
+numpy
+pandas
+scikit-learn
+scipy
+torch
+torchvision
+matplotlib
